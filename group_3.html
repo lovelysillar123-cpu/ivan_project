@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Memory Cards — Animals (Levels, Timer, Stars)</title>
+
+  <style>
+  :root {
+  --bg: #0f172a;
+  --card: #ffffff;
+  --accent: #10b981;
+  --accent2: #06b6d4;
+  --muted: #94a3b8;
+  --glass: rgba(255, 255, 255, 0.08);
+  --font-primary: 'Poppins', 'Inter', system-ui, sans-serif;
+  --font-heading: 'Poppins', sans-serif;
+  --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  font-family: var(--font-primary);
+  transition: all var(--transition);
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: linear-gradient(180deg, #020617 0%, #0f172a 100%);
+  color: #e6eef6;
+  overflow-x: hidden;
+}
+
+.app {
+  max-width: 1050px;
+  margin: 30px auto;
+  padding: 20px;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #ffffff;
+}
+
+.small {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.3px;
+}
+
+.screen {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(16px) saturate(150%);
+  border-radius: 20px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(0);
+  transition: all var(--transition);
+}
+
+.hidden {
+  display: none;
+}
+
+.modes {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+  flex-wrap: wrap;
+}
+
+.mode-btn {
+  padding: 14px 20px;
+  border-radius: 12px;
+  background: var(--glass);
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+
+.mode-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+}
+
+.mode-btn.active {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  color: #06283d;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(16, 185, 129, 0.5);
+  transform: scale(1.05);
+}
+
+.info-row {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.badge {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.3px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+  transition: all 0.3s ease;
+}
+
+#board {
+  display: grid;
+  gap: 14px;
+  margin-top: 24px;
+  justify-content: center;
+}
+
+.card {
+  width: 110px;
+  height: 130px;
+  position: relative;
+  border-radius: 16px;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s;
+  will-change: transform;
+}
+
+.card:hover {
+  box-shadow: 0 10px 25px rgba(255, 255, 255, 0.2);
+  transform: scale(1.05) rotateY(0deg);
+}
+
+.card.flipped {
+  transform: rotateY(180deg) scale(1.05);
+}
+
+.card .face {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 42px;
+  backface-visibility: hidden;
+  transition: all 0.4s ease;
+}
+
+.card .back {
+  background: linear-gradient(180deg, #0a2540, #0f172a);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+}
+
+.card .front {
+  background: linear-gradient(180deg, #ffffff, #e9edf3);
+  transform: rotateY(180deg);
+  border: 2px solid rgba(0, 0, 0, 0.05);
+}
+
+.status {
+  display: flex;
+  margin-top: 18px;
+  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.progress {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Result container */
+.result {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 28px;
+  text-align: center;
+  background: #1e293b; /* Optional: makes it pop more */
+  border-radius: 12px;
+  animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.27, 1.55) forwards;
+}
+
+/* Big title */
+.result .big {
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 1px;
+  color: var(--accent);
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+  transform-origin: center;
+  animation: bounceIn 0.6s ease forwards;
+}
+
+/* Keyframes for container pop-in */
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  80% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Keyframes for big title bounce */
+@keyframes bounceIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  80% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+/* Stars container */
+#resStars {
+  display: inline-block;
+  font-size: 28px;
+  color: gold;
+  transform-origin: center;
+  animation: starsPop 0.8s ease forwards;
+  position: relative;
+}
+
+/* Individual star sparkle */
+#resStars span {
+  display: inline-block;
+  animation: sparkle 1s infinite;
+}
+
+/* Pop animation for the stars */
+@keyframes starsPop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.4);
+    opacity: 1;
+  }
+  80% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Sparkle effect */
+@keyframes sparkle {
+  0%, 100% {
+    text-shadow: 0 0 2px gold;
+  }
+  50% {
+    text-shadow: 0 0 8px #fff, 0 0 12px gold;
+  }
+}
+
+
+.btn {
+  padding: 12px 18px;
+  border: none;
+  cursor: pointer;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: #06283d;
+  box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+.btn.ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #e6eef6;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+footer {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+
+.cols-2 #board { grid-template-columns: repeat(2, 1fr); }
+.cols-3 #board { grid-template-columns: repeat(3, 1fr); }
+.cols-4 #board { grid-template-columns: repeat(4, 1fr); }
+.cols-5 #board { grid-template-columns: repeat(5, 1fr); }
+
+@media (max-width: 520px) {
+  .card { width: 80px; height: 100px; }
+  .card .face { font-size: 32px; }
+  .mode-btn, .badge, .btn { font-size: 12px; padding: 10px 14px; }
+}
+
+/* Keyframes for smooth fade-in */
+@keyframes fadeIn {
+  0% { opacity: 0; transform: translateY(-10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+/* Modal overlay */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  animation: fadeIn 0.3s ease forwards;
+}
+
+/* Modal content */
+.modal-content {
+  background: #1e293b;
+  color: #e6eef6;
+  padding: 24px 32px;
+  border-radius: 16px;
+  text-align: center;
+  max-width: 350px;
+  width: 90%;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  animation: popIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Modal buttons container */
+.modal-buttons {
+  margin-top: 16px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.modal.hidden {
+  display: none;
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--accent);
+  color: #06283d;
+  padding: 14px 24px;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(16,185,129,0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.4s ease;
+  z-index: 9999;
+  text-align: center;
+  font-weight: 600;
+}
+
+#toast.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+
+
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <header>
+    <div>
+      <h1>Memory Card Game</h1>
+    </div>
+    <div class="small">
+      Saved level: <span id="savedLevel">1</span>
+    </div>
+  </header>
+
+  <!-- HOME SCREEN -->
+  <div id="home" class="screen">
+    <div class="modes" id="modes">
+      <button class="mode-btn" data-mode="easy">Easy</button>
+      <button class="mode-btn" data-mode="medium">Medium</button>
+      <button class="mode-btn" data-mode="hard">Hard</button>
+    </div>
+
+    <div class="info-row">
+      <div class="badge">Current level: <strong id="currentLevel">1</strong></div>
+      <div class="badge">Mode: <strong id="currentMode">-</strong></div>
+    </div>
+
+    <div style="margin-top:14px">
+      <button class="btn primary" id="startBtn">Start Level</button>
+      <button class="btn ghost" id="resetProgress">Reset Progress</button>
+    </div>
+    <!-- Custom Modal -->
+<div id="resetModal" class="modal hidden">
+  <div class="modal-content">
+    <p>Are you sure you want to reset ALL progress?</p>
+    <div class="modal-buttons">
+      <button class="btn primary" id="confirmReset">Yes</button>
+      <button class="btn ghost" id="cancelReset">Cancel</button>
+    </div>
+  </div>
+</div>
+
+
+    <div style="margin-top:14px; color:var(--muted); font-size:13px">
+    </div>
+  </div>
+
+  <!-- GAME SCREEN -->
+  <div id="game" class="screen hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        
+        <div class="small">Level <strong id="lv">1</strong> · Mode <strong id="md">-</strong></div>
+        <div class="status">
+          <div class="progress">Pairs left: <strong id="pairsLeft">0</strong></div>
+          <div class="progress">Stars: <span id="stars">☆☆☆</span></div>
+          <div class="progress">Time left: <strong id="timeLeft">0</strong>s</div>
+          <button class="btn ghost" id="giveUp">Give Up</button>
+        </div>
+      </div>
+      
+    </div>
+
+    <div id="boardWrap" style="margin-top:14px">
+      <div id="board" class="cols-4"></div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result" class="screen hidden">
+    <div class="result">
+      <div class="big" id="resultTitle">Level Complete!</div>
+      <div id="resultText">You finished level <strong id="resLv">1</strong></div>
+      <div>Stars: <span id="resStars">
+  <span>★</span><span>★</span><span>★</span>
+</span></div>
+      <div style="margin-top:8px">
+        <button class="btn primary" id="nextLevelBtn">Start Next Level</button>
+        <button class="btn ghost" id="backToHomeBtn">Back to Levels</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div id="gameOver" class="screen hidden">
+    <div class="result">
+      <div class="big">Game Over</div>
+      <div id="goText">Time is up.</div>
+      <div style="margin-top:8px">
+        <button class="btn primary" id="retryBtn">Retry Level</button>
+        <button class="btn ghost" id="goHomeBtn">Back to Levels</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+    
+
+const ANIMALS = ['🦁','🐯','🐶','🐱','🦊','🐻','🐼','🐨','🐵','🐸','🐔','🐷','🐮','🐭','🐹','🐰','🦄','🐙','🦋','🐝','🐢','🐬','🐧','🦉','🦖'];
+const MODE_CONFIG = { easy:{pairsBase:3,pairsPerLevel:1}, medium:{pairsBase:4,pairsPerLevel:1}, hard:{pairsBase:6,pairsPerLevel:2} };
+
+let state = {
+  mode: null,
+  level: 1,
+  board: [],
+  flipped: [],
+  matchedPairs: 0,
+  totalPairs: 0,
+  lockBoard: false,
+  savedKeyPrefix: 'memory_',
+  timer: null,
+  timeLeft: 0
+};
+
+const home = document.getElementById('home');
+const game = document.getElementById('game');
+const result = document.getElementById('result');
+const gameOver = document.getElementById('gameOver');
+
+const modesEl = document.getElementById('modes');
+const modeButtons = document.querySelectorAll('.mode-btn');
+const startBtn = document.getElementById('startBtn');
+const resetProgressBtn = document.getElementById('resetProgress');
+
+const savedLevelEl = document.getElementById('savedLevel');
+const currentLevelEl = document.getElementById('currentLevel');
+const currentModeEl = document.getElementById('currentMode');
+
+const boardEl = document.getElementById('board');
+const lvEl = document.getElementById('lv');
+const mdEl = document.getElementById('md');
+const pairsLeftEl = document.getElementById('pairsLeft');
+const starsEl = document.getElementById('stars');
+
+const giveUpBtn = document.getElementById('giveUp');
+const nextLevelBtn = document.getElementById('nextLevelBtn');
+const backToHomeBtn = document.getElementById('backToHomeBtn');
+const retryBtn = document.getElementById('retryBtn');
+const goHomeBtn = document.getElementById('goHomeBtn');
+
+const resLv = document.getElementById('resLv');
+const resStars = document.getElementById('resStars');
+
+function getSaveKey(mode) {
+  return state.savedKeyPrefix + (mode || state.mode) + '_level';
+}
+
+function saveLevel() {
+  localStorage.setItem(getSaveKey(), state.level);
+  updateSavedDisplay();
+}
+
+function loadLevelForMode(mode) {
+  return Number(localStorage.getItem(state.savedKeyPrefix + mode + '_level')) || 1;
+}
+
+function updateSavedDisplay() {
+  const easy = loadLevelForMode('easy');
+  const med = loadLevelForMode('medium');
+  const hard = loadLevelForMode('hard');
+  savedLevelEl.textContent = `Easy:${easy} · Med:${med} · Hard:${hard}`;
+}
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// Event listeners
+modesEl.addEventListener('click', e => {
+  const btn = e.target.closest('.mode-btn');
+  if (!btn) return;
+  modeButtons.forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const mode = btn.dataset.mode;
+  state.mode = mode;
+  state.level = loadLevelForMode(mode);
+  updateHomeInfo();
+});
+
+startBtn.addEventListener('click', () => {
+  if (!state.mode) { alert('Please choose a difficulty first.'); return; }
+  startLevel();
+});
+
+const resetModal = document.getElementById('resetModal');
+const confirmReset = document.getElementById('confirmReset');
+const cancelReset = document.getElementById('cancelReset');
+
+resetProgressBtn.addEventListener('click', () => {
+  resetModal.classList.remove('hidden');
+});
+
+confirmReset.addEventListener('click', () => {
+  localStorage.removeItem('memory_easy_level');
+  localStorage.removeItem('memory_medium_level');
+  localStorage.removeItem('memory_hard_level');
+  updateSavedDisplay();
+  resetModal.classList.add('hidden');
+});
+
+
+cancelReset.addEventListener('click', () => {
+  resetModal.classList.add('hidden');
+});
+
+giveUpBtn.addEventListener('click', () => { endGameOver('You gave up.'); });
+backToHomeBtn.addEventListener('click', () => { showHome(); });
+nextLevelBtn.addEventListener('click', () => { state.level++; saveLevel(); startLevel(); });
+retryBtn.addEventListener('click', () => { startLevel(); });
+goHomeBtn.addEventListener('click', () => { showHome(); });
+
+// Game logic
+function updateHomeInfo() {
+  currentLevelEl.textContent = state.level;
+  currentModeEl.textContent = state.mode || '-';
+  updateSavedDisplay();
+}
+
+function calcPairsForLevel(level, mode) {
+  const c = MODE_CONFIG[mode];
+  return c.pairsBase + (level - 1) * c.pairsPerLevel;
+}
+
+function calcTimeForLevel(level, mode) {
+  const baseTime = { easy: 60, medium: 45, hard: 30 };
+  const increment = { easy: 5, medium: 3, hard: 2 };
+  return baseTime[mode] + (level - 1) * increment[mode];
+}
+
+function startLevel() {
+  state.totalPairs = calcPairsForLevel(state.level, state.mode);
+  state.pairs = state.totalPairs;
+  state.matchedPairs = 0;
+  state.flipped = [];
+  state.lockBoard = false;
+  state.timeLeft = calcTimeForLevel(state.level, state.mode);
+
+  if (state.timer) clearInterval(state.timer);
+  state.timer = setInterval(() => {
+    state.timeLeft--;
+    updateGameInfo();
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timer);
+      endGameOver('Time is up!');
+    }
+  }, 1000);
+
+  state.board = generateBoard(state.totalPairs);
+  showScreen('game');
+  renderBoard();
+  updateGameInfo();
+}
+
+function generateBoard(pairs) {
+  if (pairs > ANIMALS.length) pairs = ANIMALS.length;
+  const chosen = ANIMALS.slice(0, pairs);
+  const pool = shuffle([...chosen, ...chosen]);
+  return pool.map((v, i) => ({ id: i, val: v, matched: false }));
+}
+
+function renderBoard() {
+  boardEl.innerHTML = '';
+  const cols = state.totalPairs <= 4 ? 2 : state.totalPairs <= 6 ? 3 : state.totalPairs <= 8 ? 4 : 5;
+  boardEl.parentElement.className = '';
+  boardEl.parentElement.classList.add('cols-' + cols);
+
+  state.board.forEach(card => {
+    const cardEl = document.createElement('div');
+    cardEl.className = 'card';
+    cardEl.dataset.id = card.id;
+    cardEl.innerHTML = `<div class="face front">${card.val}</div><div class="face back">❓</div>`;
+    if (card.matched) cardEl.classList.add('flipped');
+    cardEl.addEventListener('click', () => onCardClick(card, cardEl));
+    boardEl.appendChild(cardEl);
+  });
+}
+
+function onCardClick(card, el) {
+  if (state.lockBoard || el.classList.contains('flipped')) return;
+  flipElement(el);
+  state.flipped.push({ card, el });
+
+  if (state.flipped.length === 2) {
+    state.lockBoard = true;
+    const [a, b] = state.flipped;
+    if (a.card.val === b.card.val) {
+      a.card.matched = b.card.matched = true;
+      setTimeout(() => {
+        a.el.classList.add('flipped');
+        b.el.classList.add('flipped');
+        state.matchedPairs++;
+        state.flipped = [];
+        state.lockBoard = false;
+        updateGameInfo();
+        checkWinOrLose();
+      }, 350);
+    } else {
+      setTimeout(() => {
+        unflipElement(a.el);
+        unflipElement(b.el);
+        state.flipped = [];
+        state.lockBoard = false;
+        updateGameInfo();
+        checkWinOrLose();
+      }, 700);
+    }
+  }
+}
+
+function flipElement(el) { el.classList.add('flipped'); }
+function unflipElement(el) { el.classList.remove('flipped'); }
+
+function updateGameInfo() {
+  lvEl.textContent = state.level;
+  mdEl.textContent = state.mode;
+  pairsLeftEl.textContent = state.totalPairs - state.matchedPairs;
+  starsEl.textContent = computeStarsDisplay();
+  document.getElementById('timeLeft').textContent = state.timeLeft;
+}
+
+function computeStarsDisplay() {
+  return '★★★';
+}
+
+function checkWinOrLose() {
+  if (state.matchedPairs === state.totalPairs) {
+    showResult(state.level, '★★★');
+  }
+}
+
+function showResult(level, stars) {
+  clearInterval(state.timer);
+  resLv.textContent = level;
+  resStars.textContent = stars;
+  showScreen('result');
+}
+
+function endGameOver(text) {
+  clearInterval(state.timer);
+  document.getElementById('goText').textContent = text || 'Game Over';
+  showScreen('gameOver');
+}
+
+function showScreen(name) {
+  [home, game, result, gameOver].forEach(s => s.classList.add('hidden'));
+  if (name === 'home') home.classList.remove('hidden');
+  if (name === 'game') game.classList.remove('hidden');
+  if (name === 'result') result.classList.remove('hidden');
+  if (name === 'gameOver') gameOver.classList.remove('hidden');
+}
+
+function showHome() {
+  showScreen('home');
+  updateSavedDisplay();
+  updateHomeInfo();
+}
+
+// Initialize
+(function () {
+  document.querySelector('.mode-btn[data-mode="easy"]').classList.add('active');
+  state.mode = 'easy';
+  state.level = loadLevelForMode('easy');
+  updateSavedDisplay();
+  updateHomeInfo();
+})();
+</script>
+
+</body>
+</html>
